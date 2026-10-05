@@ -14,7 +14,7 @@ export POETRY_VIRTUALENVS_IN_PROJECT=true
 
 {% if cookiecutter.include_zscaler == 'yes' %}
 # Proxy certificates
-export SSL_CERT_FILE=$(HOME)/dev/certificates/Zscaler-Root-cert-2025.cer
+export SSL_CERT_FILE=/etc/ssl/cert.pem
 
 {% endif %}
 TEST_FILE=tests/{{cookiecutter.package_name}}/test_console.py
