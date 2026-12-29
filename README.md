@@ -20,3 +20,6 @@ Project types:
 
 - Rust
     - `rust` - Basic Rust project
+
+- LLM sandbox
+    - `llm-sandbox` - Isolated podman VM for running an LLM against a GitHub repo (egress allowlist, no host mounts)

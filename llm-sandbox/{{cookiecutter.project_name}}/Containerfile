@@ -1,0 +1,23 @@
+FROM docker.io/library/debian:trixie-slim
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        bash build-essential ca-certificates curl git jq less procps python3 python3-venv ripgrep unzip \
+    && rm -rf /var/lib/apt/lists/*
+
+{% if cookiecutter.include_zscaler == 'yes' %}
+COPY certs/ca-bundle.pem /usr/local/share/ca-certificates/extra-ca.crt
+RUN update-ca-certificates
+ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt \
+    REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt \
+    NODE_EXTRA_CA_CERTS=/usr/local/share/ca-certificates/extra-ca.crt
+
+{% endif %}
+RUN useradd --create-home --uid 1000 --shell /bin/bash dev
+
+COPY --chmod=755 scripts/entrypoint.sh scripts/git-credential-env /usr/local/bin/
+RUN git config --system credential.https://github.com.helper /usr/local/bin/git-credential-env
+
+USER dev
+WORKDIR /home/dev/work
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

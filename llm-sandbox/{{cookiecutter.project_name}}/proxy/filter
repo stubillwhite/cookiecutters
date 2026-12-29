@@ -1,0 +1,7 @@
+# Allowed hosts, one anchored and dot-escaped regex each. Everything else is denied.
+{% for host in cookiecutter.allowed_hosts.split(',') %}
+{% set name = host.strip() %}
+{% if name %}
+^{{ name | replace('.', '\\.') }}$
+{% endif %}
+{% endfor %}

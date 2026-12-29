@@ -1,0 +1,12 @@
+FROM docker.io/library/alpine:3.22
+
+{% if cookiecutter.include_zscaler == 'yes' %}
+COPY certs/ca-bundle.pem /etc/ssl/certs/ca-certificates.crt
+
+{% endif %}
+RUN apk add --no-cache tinyproxy
+
+COPY proxy/tinyproxy.conf proxy/filter /etc/tinyproxy/
+
+USER tinyproxy
+ENTRYPOINT ["tinyproxy", "-d", "-c", "/etc/tinyproxy/tinyproxy.conf"]

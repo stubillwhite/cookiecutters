@@ -1,0 +1,31 @@
+[project]
+name = "llm-sandbox-template-tests"
+version = "0.0.0"
+description = "Tests for the llm-sandbox cookiecutter template"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=8.1.1",
+    "cookiecutter>=2.6.0",
+    "black>=24.3.0",
+    "isort>=5.13.2",
+]
+
+[tool.uv]
+package = false
+exclude-newer = "1 week"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-rs"
+markers = ["integration: needs a real podman machine; opt in with --run-integration"]
+
+[tool.black]
+line-length = 120
+
+[tool.isort]
+profile = "black"
+force_single_line = true
+line_length = 120

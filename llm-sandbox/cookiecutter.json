@@ -1,0 +1,16 @@
+{
+    "project_name": "my-project",
+    "repo_url": "https://github.com/your-org/your-repo",
+    "repo_branch": "main",
+    "git_user_name": "John Doe",
+    "git_user_email": "johndoe@mail.com",
+    "allowed_hosts": "github.com,api.github.com,pypi.org,files.pythonhosted.org,registry.npmjs.org",
+    "cpus": "4",
+    "memory_mb": "8192",
+    "disk_gb": "40",
+    "include_zscaler": "no",
+    "_jinja2_env_vars": {
+        "lstrip_blocks": true,
+        "trim_blocks": true
+    }
+}
