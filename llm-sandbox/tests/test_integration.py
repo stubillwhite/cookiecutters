@@ -64,6 +64,7 @@ def sandbox(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Sandbox]:
             "project_name": name,
             "repo_url": "https://github.com/octocat/Hello-World",
             "repo_branch": "master",
+            "agents": "claude-code,copilot,codex",
             "include_zscaler": os.environ.get("LLM_SANDBOX_INCLUDE_ZSCALER", "no"),
         },
     )
@@ -111,6 +112,26 @@ def test_egress_is_limited_to_the_allowlist_and_cannot_bypass_the_proxy(sandbox)
     assert allowed.returncode == 0 and allowed.stdout.startswith(("2", "3"))
     assert blocked.returncode != 0 or blocked.stdout.startswith("4")
     assert bypass.returncode != 0
+
+
+def test_every_selected_agent_cli_runs_as_the_unprivileged_user(sandbox):
+    results = {cli: sandbox.in_dev(cli, "--version") for cli in ("claude", "copilot", "codex")}
+
+    assert {cli: r.returncode for cli, r in results.items()} == {"claude": 0, "copilot": 0, "codex": 0}
+
+
+def test_agent_api_host_is_reachable_through_the_proxy(sandbox):
+    reached = sandbox.in_dev("curl", "-sS", "--max-time", "20", "-o", "/dev/null", "https://api.anthropic.com")
+
+    assert reached.returncode == 0, reached.stderr
+
+
+def test_login_state_survives_rerunning_up(sandbox):
+    sandbox.in_dev("sh", "-c", "echo logged-in > $HOME/.agent-login-marker")
+
+    assert sandbox.make("up").returncode == 0
+
+    assert wait_until(lambda: sandbox.in_dev("cat", "/home/dev/.agent-login-marker").stdout.strip() == "logged-in")
 
 
 # The remaining tests are destructive: they must run last, in this order.

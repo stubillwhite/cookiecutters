@@ -1,7 +1,9 @@
 # Allowed hosts, one anchored and dot-escaped regex each. Everything else is denied.
-{% for host in cookiecutter.allowed_hosts.split(',') %}
-{% set name = host.strip() %}
-{% if name %}
+{% set agents = cookiecutter.agents.split(',') | map('trim') | select | list %}
+{% set ns = namespace(hosts=cookiecutter.allowed_hosts.split(',') | map('trim') | select | list) %}
+{% for agent in agents %}
+{% set ns.hosts = ns.hosts + cookiecutter._agents[agent].hosts %}
+{% endfor %}
+{% for name in ns.hosts | unique %}
 ^{{ name | replace('.', '\\.') }}$
-{% endif %}
 {% endfor %}

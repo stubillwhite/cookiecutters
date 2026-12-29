@@ -6,7 +6,7 @@ from tests.support import calls_with
 from tests.support import machine_name
 from tests.support import text_files
 
-ALL_TARGETS = ["machine-up", "up", "shell", "status", "nuke"]
+ALL_TARGETS = ["machine-up", "up", "shell", "claude", "status", "proxy-log", "nuke"]
 MACHINE_VERBS_NAMING_A_MACHINE = {"init", "start", "stop", "rm", "ssh", "inspect"}
 
 

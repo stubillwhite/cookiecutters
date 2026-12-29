@@ -5,10 +5,41 @@
     "git_user_name": "John Doe",
     "git_user_email": "johndoe@mail.com",
     "allowed_hosts": "github.com,api.github.com,pypi.org,files.pythonhosted.org,registry.npmjs.org",
+    "agents": "claude-code",
+    "claude_code_version": "2.1.354",
+    "copilot_version": "1.0.129",
+    "codex_version": "0.179.0",
     "cpus": "4",
     "memory_mb": "8192",
     "disk_gb": "40",
     "include_zscaler": "no",
+    "_agents": {
+        "claude-code": {
+            "package": "@anthropic-ai/claude-code",
+            "version_var": "claude_code_version",
+            "hosts": ["api.anthropic.com", "platform.claude.com", "claude.ai"],
+            "env": {
+                "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+                "DISABLE_AUTOUPDATER": "1"
+            }
+        },
+        "copilot": {
+            "package": "@github/copilot",
+            "version_var": "copilot_version",
+            "hosts": [
+                "api.githubcopilot.com",
+                "api.individual.githubcopilot.com",
+                "api.business.githubcopilot.com",
+                "api.enterprise.githubcopilot.com",
+                "copilot-proxy.githubusercontent.com"
+            ]
+        },
+        "codex": {
+            "package": "@openai/codex",
+            "version_var": "codex_version",
+            "hosts": ["api.openai.com", "auth.openai.com", "chatgpt.com"]
+        }
+    },
     "_jinja2_env_vars": {
         "lstrip_blocks": true,
         "trim_blocks": true

@@ -26,6 +26,11 @@ UNSAFE_INPUTS = [
     ("cpus", "four"),
     ("memory_mb", "8g; id"),
     ("include_zscaler", "maybe"),
+    ("agents", "not-an-agent"),
+    ("agents", "claude-code,rm -rf ~"),
+    ("claude_code_version", "latest"),
+    ("copilot_version", "1.0"),
+    ("codex_version", "$(id)"),
 ]
 
 

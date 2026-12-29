@@ -11,6 +11,10 @@ PINNED_DEFAULTS = {
     "disk_gb": "40",
     "allowed_hosts": "github.com,api.github.com,pypi.org,files.pythonhosted.org,registry.npmjs.org",
     "include_zscaler": "no",
+    "agents": "claude-code",
+    "claude_code_version": "2.1.354",
+    "copilot_version": "1.0.129",
+    "codex_version": "0.179.0",
 }
 
 

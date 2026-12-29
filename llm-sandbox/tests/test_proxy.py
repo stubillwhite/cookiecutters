@@ -52,7 +52,7 @@ def test_allowed_hosts_variable_replaces_the_allowlist_and_tolerates_whitespace(
 
 
 def test_empty_allowlist_denies_everything(bake):
-    project = bake(allowed_hosts="")
+    project = bake(allowed_hosts="", agents="")
 
     assert filter_patterns(project) == ()
     assert re.search(r"^FilterDefaultDeny\s+Yes\s*$", conf(project), re.MULTILINE)

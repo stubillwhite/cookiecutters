@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 
-EXPECTED_TARGETS = ["machine-up", "up", "shell", "status", "nuke"]
+EXPECTED_TARGETS = ["machine-up", "up", "shell", "claude", "status", "proxy-log", "nuke"]
 
 
 def test_help_lists_every_expected_target(project, make):

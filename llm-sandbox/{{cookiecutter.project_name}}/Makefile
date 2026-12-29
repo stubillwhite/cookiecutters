@@ -1,3 +1,4 @@
+{% set agents = cookiecutter.agents.split(',') | map('trim') | select | list %}
 # Constants
 # ==============================================================================
 
@@ -88,6 +89,7 @@ up: require-token{% if cookiecutter.include_zscaler == 'yes' %} certs{% endif %}
 		--cap-drop=ALL --security-opt no-new-privileges \
 		--pids-limit 1024 --memory {{ (cookiecutter.memory_mb | int * 3 // 4) }}m \
 		--secret $(SECRET),type=env,target=GITHUB_TOKEN \
+		-v $(PROJECT_NAME)-home:/home/dev:U \
 		-e 'REPO_URL=$(REPO_URL)' -e 'REPO_BRANCH=$(REPO_BRANCH)' \
 		-e 'GIT_AUTHOR_NAME=$(GIT_USER_NAME)' -e 'GIT_COMMITTER_NAME=$(GIT_USER_NAME)' \
 		-e 'GIT_AUTHOR_EMAIL=$(GIT_USER_EMAIL)' -e 'GIT_COMMITTER_EMAIL=$(GIT_USER_EMAIL)' \
@@ -100,10 +102,20 @@ up: require-token{% if cookiecutter.include_zscaler == 'yes' %} certs{% endif %}
 shell: up ## Open a shell in the dev container
 	@$(PODMAN) exec -it $(DEV) bash
 
+{% if 'claude-code' in agents %}
+.PHONY: claude
+claude: up ## Run Claude Code in the dev container with permission prompts skipped (the sandbox is the boundary)
+	@$(PODMAN) exec -it -w /home/dev/work/repo $(DEV) claude --dangerously-skip-permissions
+
+{% endif %}
 .PHONY: status
 status: ## Show the VM and the containers inside it
 	@podman machine list
 	@$(PODMAN) ps --all --filter name=$(PROJECT_NAME)-
+
+.PHONY: proxy-log
+proxy-log: ## Show hosts the proxy has blocked (add legitimate ones to allowed_hosts)
+	@$(PODMAN) logs $(PROXY) 2>&1 | grep -i 'filtered domain' || true
 
 .PHONY: nuke
 nuke: ## Destroy the VM and everything in it

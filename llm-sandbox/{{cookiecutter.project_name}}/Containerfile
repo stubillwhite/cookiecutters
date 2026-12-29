@@ -1,3 +1,4 @@
+{% set agents = cookiecutter.agents.split(',') | map('trim') | select | list %}
 FROM docker.io/library/debian:trixie-slim
 
 RUN apt-get update \
@@ -13,11 +14,27 @@ ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt \
     NODE_EXTRA_CA_CERTS=/usr/local/share/ca-certificates/extra-ca.crt
 
 {% endif %}
+{% if agents %}
+COPY --from=docker.io/library/node:22-trixie-slim /usr/local/ /usr/local/
+ENV NODE_USE_ENV_PROXY=1
+{% for agent in agents %}
+{% for key, value in cookiecutter._agents[agent].get('env', {}).items() %}
+ENV {{ key }}={{ value }}
+{% endfor %}
+{% endfor %}
+{% set ns = namespace(specs=[]) %}
+{% for agent in agents %}
+{% set entry = cookiecutter._agents[agent] %}
+{% set ns.specs = ns.specs + [entry.package ~ '@' ~ cookiecutter[entry.version_var]] %}
+{% endfor %}
+RUN npm install -g {{ ns.specs | join(' ') }}
+
+{% endif %}
 RUN useradd --create-home --uid 1000 --shell /bin/bash dev
 
 COPY --chmod=755 scripts/entrypoint.sh scripts/git-credential-env /usr/local/bin/
 RUN git config --system credential.https://github.com.helper /usr/local/bin/git-credential-env
 
 USER dev
-WORKDIR /home/dev/work
+WORKDIR /home/dev
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

@@ -26,6 +26,30 @@ make nuke         # destroy the VM and everything in it
 
 Work leaves the sandbox with `git push` to a branch from inside the container.
 
+## Agents
+{% set agents = cookiecutter.agents.split(',') | map('trim') | select | list %}
+{% if agents %}
+
+Installed at pinned versions: {{ agents | join(', ') }}. Each agent's API and login hosts are added to the allowlist automatically.
+
+Log in once from inside the container. The login is kept in a named volume, so it survives `make up` and is destroyed by `make nuke`.
+
+| Agent | Log in with |
+|---|---|
+| `claude-code` | `claude`, then open the printed URL in your host browser and paste the code back |
+| `copilot` | `copilot`, then `/login` |
+| `codex` | `codex login --device-auth` |
+{% if 'claude-code' in agents %}
+
+`make claude` starts Claude Code with permission prompts skipped. That is safe only because the sandbox is the boundary, so do not run the same flag on your own machine.
+{% endif %}
+
+If an agent cannot connect or log in, run `make proxy-log` to see which hosts were blocked, and add legitimate ones to `allowed_hosts`.
+{% else %}
+
+No agents were selected. Install your own from `make shell`, or regenerate with `agents=claude-code,copilot,codex`.
+{% endif %}
+
 ## Changing the allowlist
 
 Add your LLM provider's API host to `allowed_hosts` when generating the project, or edit `proxy/filter` (one anchored, dot-escaped regex per line) and run `make up`.
