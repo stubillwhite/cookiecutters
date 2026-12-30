@@ -70,9 +70,8 @@ def sandbox(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Sandbox]:
     )
     box = Sandbox(project=Path(generated), name=name, canary=canary)
     try:
-        for target in ("machine-up", "up"):
-            done = box.make(target)
-            assert done.returncode == 0, f"make {target} failed:\n{done.stdout}\n{done.stderr}"
+        done = box.make("up")
+        assert done.returncode == 0, f"make up failed on a fresh project:\n{done.stdout}\n{done.stderr}"
         assert wait_until(
             lambda: box.in_dev("git", "-C", "/home/dev/work/repo", "rev-parse", "--verify", "HEAD").returncode == 0
         ), f"dev container never reached a cloned repo:\n{box.podman('logs', f'{name}-dev').stderr}"

@@ -18,8 +18,7 @@ Create a fine-grained GitHub token scoped to the single repository, with content
 
 ```
 export GITHUB_TOKEN=...
-make machine-up   # create and start the VM (first run downloads an image)
-make shell        # build, start and open a shell in the dev container
+make shell        # create the VM if needed (first run downloads an image), build, start and open a shell
 make status
 make nuke         # destroy the VM and everything in it
 ```

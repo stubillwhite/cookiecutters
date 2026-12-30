@@ -70,7 +70,7 @@ certs:
 
 {% endif %}
 .PHONY: up
-up: require-token{% if cookiecutter.include_zscaler == 'yes' %} certs{% endif %} ## Build the images and start the proxy and dev containers (after machine-up)
+up: require-token machine-up{% if cookiecutter.include_zscaler == 'yes' %} certs{% endif %} ## Create the VM if needed, build the images and start the proxy and dev containers
 	@echo 'Building images'
 	@$(PODMAN) build -t $(PROXY_IMAGE) -f proxy/Containerfile .
 	@$(PODMAN) build -t $(DEV_IMAGE) -f Containerfile .

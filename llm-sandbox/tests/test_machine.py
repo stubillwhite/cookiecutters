@@ -77,3 +77,22 @@ def test_machine_name_has_one_home_in_the_generated_project(project):
     occurrences = sum(text.count(literal) for text in text_files(project).values())
 
     assert occurrences == 1
+
+
+@pytest.mark.parametrize("target", ["up", "shell", "claude"])
+def test_targets_that_need_the_vm_create_and_start_it_first_so_a_fresh_checkout_just_works(project, make, target):
+    calls = make(project, target).calls
+    machine = machine_name(project.name)
+
+    first_container_call = next(i for i, c in enumerate(calls) if not c.is_machine)
+    init = [i for i, c in enumerate(calls) if c.args[:2] == ("machine", "init") and machine in c.args]
+    start = [i for i, c in enumerate(calls) if c.args[:2] == ("machine", "start") and machine in c.args]
+    assert init and start
+    assert max(init[0], start[0]) < first_container_call
+
+
+def test_without_a_token_nothing_is_created_not_even_the_vm(project, make):
+    result = make(project, "up", token=None)
+
+    assert result.returncode != 0
+    assert result.calls == ()
